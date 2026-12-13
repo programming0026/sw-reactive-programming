@@ -1,0 +1,104 @@
+# Reactive programming workshop: MySQL + the four Spring applications.
+#   docker compose up --build
+#   docker compose down -v     (also removes the database volume)
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: reactive-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in .env (copy .env.sample)}"
+    ports:
+      - "3306:3306"
+    volumes:
+      # Every .sql file in this folder runs the first time the volume is created.
+      - ./scripts-mysql:/docker-entrypoint-initdb.d:ro
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks: [reactive]
+
+  spring-webflux-academy:
+    build: ./spring-webflux-academy
+    container_name: reactive-academy
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      R2DBC_URL: r2dbc:mysql://mysql:3306/reactive_programming
+      R2DBC_USERNAME: root
+      R2DBC_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in .env (copy .env.sample)}"
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+    networks: [reactive]
+
+  spring-webflux-academy-functional:
+    build: ./spring-webflux-academy-functional
+    container_name: reactive-academy-functional
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      R2DBC_URL: r2dbc:mysql://mysql:3306/reactive_programming
+      R2DBC_USERNAME: root
+      R2DBC_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in .env (copy .env.sample)}"
+    ports:
+      - "8082:8082"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+    networks: [reactive]
+
+  spring-webflux-client-academy:
+    build: ./spring-webflux-client-academy
+    container_name: reactive-client
+    # The client runs its demo at start-up, so both APIs must be accepting connections first.
+    depends_on:
+      spring-webflux-academy:
+        condition: service_healthy
+      spring-webflux-academy-functional:
+        condition: service_healthy
+    environment:
+      ACADEMY_SERVICE_URL: http://spring-webflux-academy:8081/api
+      ACADEMY_SERVICE_URL_V2: http://spring-webflux-academy-functional:8082/api/v2
+    ports:
+      - "8083:8083"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8083/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+    networks: [reactive]
+
+  spring-reactor-demo:
+    build: ./spring-reactor-demo
+    container_name: reactive-demo
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+    networks: [reactive]
+
+volumes:
+  mysql-data:
+
+networks:
+  reactive:
