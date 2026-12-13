@@ -7,7 +7,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/** Minimal HTTP server that answers a canned JSON body and records every request it receives. */
+/** Minimal HTTP server that answers a canned JSON body and records every request it receives.
+ * @author ajuarez
+ * */
 public final class StubServer implements AutoCloseable {
 
     /** A recorded request: method, path and body. */

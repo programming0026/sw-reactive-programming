@@ -15,7 +15,9 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.adapter.WebHttpHandlerBuilder;
 import reactor.core.publisher.Mono;
 
-/** Verifies how every kind of failure is rendered by the global error handler. */
+/** Verifies how every kind of failure is rendered by the global error handler.
+ * @author ajuarez
+ * */
 class GlobalErrorWebExceptionHandlerTest {
 
     /** Failure that maps to 400 without being a {@link ResponseStatusException}. */

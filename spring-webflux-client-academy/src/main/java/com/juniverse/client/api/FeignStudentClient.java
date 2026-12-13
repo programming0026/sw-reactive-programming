@@ -14,7 +14,7 @@ import reactor.core.publisher.Mono;
 /**
  * The Interface FeignStudentClient.
  *
- * @author A. Juarez
+ * @author ajuarez
  */
 @ReactiveFeignClient(value = "student-service", url = "${academy.service.url.v2}")
 public interface FeignStudentClient {

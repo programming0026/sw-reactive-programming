@@ -8,7 +8,9 @@ import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
-/** WebClient with a canned response that records the last request. */
+/** WebClient with a canned response that records the last request.
+ * @author ajuarez
+ * */
 public final class StubWebClient {
 
     public final AtomicReference<ClientRequest> lastRequest = new AtomicReference<>();

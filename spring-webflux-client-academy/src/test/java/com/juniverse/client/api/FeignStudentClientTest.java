@@ -12,7 +12,9 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import reactor.test.StepVerifier;
 
-/** Exercises the reactive Feign client against a local stub server. */
+/** Exercises the reactive Feign client against a local stub server.
+ * @author ajuarez
+ * */
 @SpringBootTest(properties = "spring.main.web-application-type=reactive")
 class FeignStudentClientTest {
 

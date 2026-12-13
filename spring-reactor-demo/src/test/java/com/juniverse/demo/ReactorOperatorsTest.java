@@ -12,7 +12,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 
-/** Captures the demo's log output to verify what each Reactor operator emits. */
+/** Captures the demo's log output to verify what each Reactor operator emits.
+ *  @author ajuarez
+ * */
 class ReactorOperatorsTest {
 
     private final SpringReactorDemoApplication demo = new SpringReactorDemoApplication();

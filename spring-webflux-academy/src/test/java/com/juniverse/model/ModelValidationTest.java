@@ -7,6 +7,9 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
 
+/**
+ * @author ajuarez
+ */
 class ModelValidationTest {
 
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();

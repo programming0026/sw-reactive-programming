@@ -11,7 +11,7 @@ import java.io.Serial;
 /**
  * The Class StudentDTO.
  *
- * @author A. Juarez
+ * @author ajuarez
  */
 
 @Getter

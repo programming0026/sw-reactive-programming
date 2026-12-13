@@ -6,6 +6,8 @@ import org.springframework.data.r2dbc.config.EnableR2dbcAuditing;
 
 /**
  * The Class SpringWebfluxAcademyFunctionalApplication.
+ *
+ * @author ajuarez
  */
 @SpringBootApplication
 @EnableR2dbcAuditing

@@ -19,6 +19,7 @@ import reactor.test.publisher.TestPublisher;
 /**
  * Examples of how to test reactive code with {@code reactor-test}. They do not exercise the demo application: each
  * test builds a small {@code Mono} or {@code Flux} and shows one technique.
+ * @author ajuarez
  */
 class StepVerifierExamplesTest {
 

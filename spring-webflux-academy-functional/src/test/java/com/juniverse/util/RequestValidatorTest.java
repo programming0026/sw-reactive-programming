@@ -9,6 +9,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.test.StepVerifier;
 
+/**
+ * @author ajuarez
+ */
 class RequestValidatorTest {
 
     private final RequestValidator validator = new RequestValidator(

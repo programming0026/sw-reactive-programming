@@ -18,6 +18,8 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * The Class SpringReactorDemoApplication.
+ *
+ * @author ajuarez
  */
 @SpringBootApplication
 @Slf4j

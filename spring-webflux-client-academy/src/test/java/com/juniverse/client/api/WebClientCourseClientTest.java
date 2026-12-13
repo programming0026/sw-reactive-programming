@@ -9,6 +9,9 @@ import org.springframework.http.HttpMethod;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.test.StepVerifier;
 
+/**
+ * @author ajuarez
+ */
 class WebClientCourseClientTest {
 
     /**

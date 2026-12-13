@@ -13,6 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * The Class SpringWebfluxClientAcademyApplication.
+ *
+ * @author ajuarez
  */
 @Slf4j
 @SpringBootApplication

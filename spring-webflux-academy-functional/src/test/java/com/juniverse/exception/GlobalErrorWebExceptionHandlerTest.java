@@ -17,7 +17,9 @@ import reactor.core.publisher.Mono;
 
 import java.io.Serial;
 
-/** Verifies how every kind of failure is rendered by the global error handler. */
+/** Verifies how every kind of failure is rendered by the global error handler.
+ * @author ajuarez
+ * */
 class GlobalErrorWebExceptionHandlerTest {
 
     /** Failure that maps to 400 without being a {@link ResponseStatusException}. */
