@@ -1,58 +1,58 @@
 # spring-reactor-demo
 
-Hands-on catalogue of **Project Reactor** operators. On start-up it runs each operator against sample data and prints the result to the log. It exposes no business endpoints and does not need a database.
+Catálogo práctico de operadores de **Project Reactor**. Al arrancar ejecuta cada operador con datos de ejemplo y muestra el resultado en el log. No expone endpoints de negocio y no necesita base de datos.
 
-## Stack
+## Tecnologías
 
 Java 21, Spring Boot 4.2.0, Spring WebFlux, Project Reactor, Lombok
 
-## Prerequisites
+## Requisitos
 
-- JDK 21 and Apache Maven 3.9+ (to build locally)
-- Docker (optional, to run it as a container)
+- JDK 21 y Apache Maven 3.9+ (para compilar en local)
+- Docker (opcional, para ejecutarlo como contenedor)
 
-## Configuration
+## Configuración
 
-Only `server.port=8080` is set in `src/main/resources/application.properties`.
+En `src/main/resources/application.properties` se define el puerto (`server.port=${SERVER_PORT:8080}`), la lectura opcional de un `.env` y la exposición de Actuator.
 
-## What it demonstrates
+## Qué demuestra
 
-All the demos live in `SpringReactorDemoApplication` and run in order from its `CommandLineRunner`. Each one logs a `==name==` header followed by its output.
+Todos los demos están en `SpringReactorDemoApplication` y se ejecutan en orden desde su `CommandLineRunner`. Cada uno escribe en el log un encabezado `==nombre==` seguido de su salida.
 
-| Category | Operators |
-|----------|-----------|
-| Creation | `just`, `fromIterable`, `range`, `justOrEmpty`, `defer`, `interval` |
-| Transformation | `map`, `flatMap`, `concatMap`, `buffer`, `groupBy`, `scan`, `sort`, `startWith` |
-| Filtering | `filter`, `take`, `takeLast`, `takeWhile`, `skip`, `distinct` |
-| Combining | `zipWith`, `Mono.zip`, `merge`, `concat`, `then` |
-| Aggregation | `count`, `reduce`, `collectList`, `collectMap`, `any`, `all` |
-| Defaults and fallbacks | `defaultIfEmpty`, `switchIfEmpty`, `timeout` |
-| Errors | `onErrorReturn`, `onErrorResume`, `onErrorMap`, `doOnError`, `retry`, `retryWhen` |
-| Side effects | `doOnNext`, `doFinally` |
-| Threads and time | `subscribeOn`, `publishOn`, `delayElements`, `cache` |
+| Categoría | Operadores |
+|-----------|------------|
+| Creación | `just`, `fromIterable`, `range`, `justOrEmpty`, `defer`, `interval` |
+| Transformación | `map`, `flatMap`, `concatMap`, `buffer`, `groupBy`, `scan`, `sort`, `startWith` |
+| Filtrado | `filter`, `take`, `takeLast`, `takeWhile`, `skip`, `distinct` |
+| Combinación | `zipWith`, `Mono.zip`, `merge`, `concat`, `then` |
+| Agregación | `count`, `reduce`, `collectList`, `collectMap`, `any`, `all` |
+| Valores por defecto y alternativas | `defaultIfEmpty`, `switchIfEmpty`, `timeout` |
+| Errores | `onErrorReturn`, `onErrorResume`, `onErrorMap`, `doOnError`, `retry`, `retryWhen` |
+| Efectos secundarios | `doOnNext`, `doFinally` |
+| Hilos y tiempo | `subscribeOn`, `publishOn`, `delayElements`, `cache` |
 
-> The last demo (`delayElements`) blocks the start-up thread for 20 seconds on purpose to let the delayed output print. The time and thread demos (`timeout`, `interval`, `subscribeOn`/`publishOn`, `retryWhen`) block until they finish so their output stays in order.
+> El último demo (`delayElements`) bloquea a propósito el hilo de arranque durante 20 segundos para que se imprima la salida retrasada. Los demos de tiempo e hilos (`timeout`, `interval`, `subscribeOn`/`publishOn`, `retryWhen`) bloquean hasta terminar para que su salida quede en orden.
 
 ## Health check
 
-Spring Boot Actuator exposes `health` and `info` (see `management.*` in `application.properties`):
+Spring Boot Actuator expone `health` e `info` (véase `management.*` en `application.properties`):
 
 * <http://localhost:8080/actuator/health>
-* Probes: `/actuator/health/liveness` and `/actuator/health/readiness`
+* Probes: `/actuator/health/liveness` y `/actuator/health/readiness`
 
-The `docker-compose.yml` healthcheck of this service calls `/actuator/health` with `curl` (installed in the image).
+El healthcheck de este servicio en el `docker-compose.yml` llama a `/actuator/health` con `curl` (instalado en la imagen).
 
-## Environment variables
+## Variables de entorno
 
-All the variables this service reads are listed in [`.env.sample`](.env.sample). Copy it to `.env` and adjust the values:
+Todas las variables que lee este servicio están en [`.env.sample`](.env.sample). Cópialo a `.env` y ajusta los valores:
 
 ```shell
 cp .env.sample .env
 ```
 
-`.env` is read by Spring Boot when the service starts from this folder, and can be passed to Docker with `--env-file .env`. It is ignored by git and by the Docker build context.
+Spring Boot lee el `.env` cuando el servicio se inicia desde esta carpeta, y también se puede pasar a Docker con `--env-file .env`. Git lo ignora, igual que el contexto de construcción de Docker.
 
-## Build and run
+## Compilar y ejecutar
 
 ```shell
 cd spring-reactor-demo
@@ -60,22 +60,21 @@ mvn clean package
 java -jar target/spring-reactor-demo-*.jar
 ```
 
-Or during development: `mvn spring-boot:run`. The service listens on <http://localhost:8080>.
+O durante el desarrollo: `mvn spring-boot:run`. El servicio escucha en <http://localhost:8080>.
 
-## Run with Docker
+## Ejecutar con Docker
 
 ```shell
 docker build -t spring-reactor-demo .
-docker run --rm -p 8080:8080 \
-  spring-reactor-demo
+docker run --rm -p 8080:8080 spring-reactor-demo
 ```
 
-The image is a multi-stage build: Maven compiles the jar and a slim Java 21 JRE runs it as a non-root user.
+La imagen se construye en varias etapas: Maven compila el jar y un JRE 21 ligero lo ejecuta con un usuario sin privilegios.
 
-## Tests
+## Pruebas
 
 ```shell
 mvn test
 ```
 
-Unit tests need no database or running service: they use Mockito, `StepVerifier` and `WebTestClient`.
+Las pruebas unitarias no necesitan base de datos ni ningún servicio en ejecución: usan Mockito, `StepVerifier` y `WebTestClient`.

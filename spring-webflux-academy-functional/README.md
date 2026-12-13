@@ -1,49 +1,49 @@
 # spring-webflux-academy-functional
 
-Same students/courses API as `spring-webflux-academy`, written with the **functional** WebFlux model (`RouterFunction` + handlers) on R2DBC and MySQL.
+La misma API de estudiantes y cursos que `spring-webflux-academy`, escrita con el modelo **funcional** de WebFlux (`RouterFunction` + handlers) sobre R2DBC y MySQL.
 
-## Stack
+## Tecnologías
 
 Java 21, Spring Boot 4.2.0, Spring WebFlux, Project Reactor, Spring Data R2DBC (`io.asyncer:r2dbc-mysql`), Bean Validation (Jakarta), springdoc-openapi 3.2.1, Actuator, Lombok
 
-## Prerequisites
+## Requisitos
 
-- JDK 21 and Apache Maven 3.9+ (to build locally)
-- Docker (optional, to run it as a container)
-- MySQL with the `reactive_programming` schema (see [`scripts-mysql`](../scripts-mysql/reactive_programming.sql))
+- JDK 21 y Apache Maven 3.9+ (para compilar en local)
+- Docker (opcional, para ejecutarlo como contenedor)
+- MySQL con el esquema `reactive_programming` (véase [`scripts-mysql`](../scripts-mysql/reactive_programming.sql))
 
-## Configuration
+## Configuración
 
 `src/main/resources/application.properties`:
 
-| Property | Default |
-|----------|---------|
+| Propiedad | Valor por defecto |
+|-----------|-------------------|
 | `server.port` | `8082` |
-| `spring.r2dbc.url` | `${R2DBC_URL}`, default `r2dbc:mysql://localhost:3306/reactive_programming` |
-| `spring.r2dbc.username` | `${R2DBC_USERNAME}`, default `root` |
-| `spring.r2dbc.password` | `${R2DBC_PASSWORD}`, **no default (required)** |
-| `spring.r2dbc.pool.*` | initial 5, max 20 connections |
+| `spring.r2dbc.url` | `${R2DBC_URL}`, por defecto `r2dbc:mysql://localhost:3306/reactive_programming` |
+| `spring.r2dbc.username` | `${R2DBC_USERNAME}`, por defecto `root` |
+| `spring.r2dbc.password` | `${R2DBC_PASSWORD}`, **sin valor por defecto (obligatoria)** |
+| `spring.r2dbc.pool.*` | 5 conexiones iniciales, máximo 20 |
 
-The connection is read from the `R2DBC_URL`, `R2DBC_USERNAME` and `R2DBC_PASSWORD` environment variables; the URL and the user fall back to the defaults above, but **the password has no default**: set `R2DBC_PASSWORD` before starting the service (e.g. `export R2DBC_PASSWORD=<password>`, or `$env:R2DBC_PASSWORD="<password>"` in PowerShell). Without it the service starts but every database call fails with `Failed to obtain R2DBC Connection`. Any other property can also be overridden with an environment variable (e.g. `SERVER_PORT`).
+La conexión se lee de las variables de entorno `R2DBC_URL`, `R2DBC_USERNAME` y `R2DBC_PASSWORD`. La URL y el usuario usan los valores por defecto de arriba, pero **la contraseña no tiene valor por defecto**: define `R2DBC_PASSWORD` antes de iniciar el servicio (por ejemplo `export R2DBC_PASSWORD=<contraseña>`, o `$env:R2DBC_PASSWORD="<contraseña>"` en PowerShell). Sin ella el servicio arranca, pero cada llamada a la base de datos falla con `Failed to obtain R2DBC Connection`. Cualquier otra propiedad también se puede sobrescribir con una variable de entorno (por ejemplo `SERVER_PORT`).
 
 ## Endpoints
 
-Base path: `/api/v2`
+Ruta base: `/api/v2`
 
-| Method | Path | Description |
+| Método | Ruta | Descripción |
 |--------|------|-------------|
-| GET | `/students` | List all the students |
-| GET | `/students/{id}` | Get a student by id (404 if missing) |
-| POST | `/students/save` | Create a student (validated, 201 + `Location`) |
-| PUT | `/students/update` | Update a student (validated) |
-| DELETE | `/students/delete/{id}` | Delete a student (204, or 404 if missing) |
-| GET | `/courses` | List all the courses |
-| GET | `/courses/{id}` | Get a course by id |
-| POST | `/courses/save` | Create a course (validated) |
-| PUT | `/courses/update` | Update a course (validated) |
-| DELETE | `/courses/delete/{id}` | Delete a course |
+| GET | `/students` | Lista todos los estudiantes |
+| GET | `/students/{id}` | Obtiene un estudiante por id (404 si no existe) |
+| POST | `/students/save` | Crea un estudiante (validado, 201 + `Location`) |
+| PUT | `/students/update` | Actualiza un estudiante (validado) |
+| DELETE | `/students/delete/{id}` | Elimina un estudiante (204, o 404 si no existe) |
+| GET | `/courses` | Lista todos los cursos |
+| GET | `/courses/{id}` | Obtiene un curso por id |
+| POST | `/courses/save` | Crea un curso (validado) |
+| PUT | `/courses/update` | Actualiza un curso (validado) |
+| DELETE | `/courses/delete/{id}` | Elimina un curso |
 
-Routes are declared in `RouterConfig`; the request handling lives in `StudentHandler` and `CourseHandler`.
+Las rutas se declaran en `RouterConfig`; la atención de las peticiones está en `StudentHandler` y `CourseHandler`. Los ids que no son enteros positivos responden `400 Bad Request`.
 
 * Swagger UI: <http://localhost:8082/swagger-ui.html>
 * OpenAPI JSON: <http://localhost:8082/v3/api-docs>
@@ -51,24 +51,24 @@ Routes are declared in `RouterConfig`; the request handling lives in `StudentHan
 
 ## Health check
 
-Spring Boot Actuator exposes `health` and `info` (see `management.*` in `application.properties`):
+Spring Boot Actuator expone `health` e `info` (véase `management.*` en `application.properties`):
 
 * <http://localhost:8082/actuator/health>
-* Probes: `/actuator/health/liveness` and `/actuator/health/readiness`
+* Probes: `/actuator/health/liveness` y `/actuator/health/readiness`
 
-The `docker-compose.yml` healthcheck of this service calls `/actuator/health` with `curl` (installed in the image).
+El healthcheck de este servicio en el `docker-compose.yml` llama a `/actuator/health` con `curl` (instalado en la imagen).
 
-## Environment variables
+## Variables de entorno
 
-All the variables this service reads are listed in [`.env.sample`](.env.sample). Copy it to `.env` and adjust the values:
+Todas las variables que lee este servicio están en [`.env.sample`](.env.sample). Cópialo a `.env` y ajusta los valores:
 
 ```shell
 cp .env.sample .env
 ```
 
-`.env` is read by Spring Boot when the service starts from this folder, and can be passed to Docker with `--env-file .env`. It is ignored by git and by the Docker build context.
+Spring Boot lee el `.env` cuando el servicio se inicia desde esta carpeta, y también se puede pasar a Docker con `--env-file .env`. Git lo ignora, igual que el contexto de construcción de Docker.
 
-## Build and run
+## Compilar y ejecutar
 
 ```shell
 cd spring-webflux-academy-functional
@@ -76,29 +76,29 @@ mvn clean package
 java -jar target/spring-webflux-academy-functional-*.jar
 ```
 
-Or during development: `mvn spring-boot:run`. The service listens on <http://localhost:8082>.
+O durante el desarrollo: `mvn spring-boot:run`. El servicio escucha en <http://localhost:8082>.
 
-## Run with Docker
+## Ejecutar con Docker
 
 ```shell
 docker build -t spring-webflux-academy-functional .
 docker run --rm -p 8082:8082 \
   -e R2DBC_URL=r2dbc:mysql://host.docker.internal:3306/reactive_programming \
   -e R2DBC_USERNAME=root \
-  -e R2DBC_PASSWORD=<password> \
+  -e R2DBC_PASSWORD=<contraseña> \
   spring-webflux-academy-functional
 ```
 
-`host.docker.internal` lets the container reach the MySQL running on the host (Docker Desktop). If MySQL runs in another container, put both on the same Docker network and use its container name instead.
+`host.docker.internal` permite que el contenedor llegue al MySQL que corre en el equipo anfitrión (Docker Desktop). Si MySQL corre en otro contenedor, pon ambos en la misma red de Docker y usa el nombre de ese contenedor.
 
-## Tests
+## Pruebas
 
 ```shell
 mvn test
 ```
 
-Unit tests need no database or running service: they use Mockito, `StepVerifier` and `WebTestClient`.
+Las pruebas unitarias no necesitan base de datos ni ningún servicio en ejecución: usan Mockito, `StepVerifier` y `WebTestClient`.
 
-## Package layout (`com.juniverse`)
+## Estructura de paquetes (`com.juniverse`)
 
-config (routes, CORS), handler (request handlers), service, repository (R2DBC), model, util (request validation), exception (global error handler).
+config (rutas, CORS), handler (manejadores de peticiones), service, repository (R2DBC), model, util (validación de peticiones), exception (manejador global de errores).

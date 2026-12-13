@@ -1,50 +1,50 @@
 # spring-webflux-client-academy
 
-Reactive HTTP **client** for the two academy services. On start-up it creates, reads, updates and deletes a course (through `WebClient`, v1 service) and a student (through a declarative reactive Feign client, v2 service).
+**Cliente** HTTP reactivo de los dos servicios academy. Al arrancar crea, lee, actualiza y elimina un curso (con `WebClient`, servicio v1) y un estudiante (con un cliente Feign reactivo declarativo, servicio v2).
 
-## Stack
+## Tecnologías
 
-Java 21, Spring Boot 4.2.0, Spring WebFlux, Project Reactor, `WebClient`, reactive Feign (`feign-reactor` 5.0.0 + Spring Cloud 2026.0.0), Lombok
+Java 21, Spring Boot 4.2.0, Spring WebFlux, Project Reactor, `WebClient`, Feign reactivo (`feign-reactor` 5.0.0 + Spring Cloud 2026.0.0), Lombok
 
-## Prerequisites
+## Requisitos
 
-- JDK 21 and Apache Maven 3.9+ (to build locally)
-- Docker (optional, to run it as a container)
+- JDK 21 y Apache Maven 3.9+ (para compilar en local)
+- Docker (opcional, para ejecutarlo como contenedor)
 
-## Configuration
+## Configuración
 
-| Property | Default | Meaning |
-|----------|---------|---------|
-| `academy.service.url` | `http://localhost:8081/api` | Base URL of `spring-webflux-academy` (used by `WebClient`) |
-| `academy.service.url.v2` | `http://localhost:8082/api/v2` | Base URL of `spring-webflux-academy-functional` (used by the reactive Feign clients) |
+| Propiedad | Valor por defecto | Significado |
+|-----------|-------------------|-------------|
+| `academy.service.url` | `http://localhost:8081/api` | URL base de `spring-webflux-academy` (la usa `WebClient`) |
+| `academy.service.url.v2` | `http://localhost:8082/api/v2` | URL base de `spring-webflux-academy-functional` (la usan los clientes Feign reactivos) |
 
-## Clients
+## Clientes
 
-* `WebClientCourseClient`: hand-written `WebClient` calls (courses, annotated API).
-* `FeignStudentClient`: a declarative reactive Feign interface annotated with `@ReactiveFeignClient` (library [`feign-reactor`](https://github.com/PlaytikaOSS/feign-reactive) 5.0.0 with Spring Cloud 2026.0.0). It is enabled with `@EnableReactiveFeignClients` and returns `Mono`/`Flux`.
+* `WebClientCourseClient`: llamadas escritas a mano con `WebClient` (cursos, API anotada).
+* `FeignStudentClient`: una interfaz Feign reactiva declarativa anotada con `@ReactiveFeignClient` (librería [`feign-reactor`](https://github.com/PlaytikaOSS/feign-reactive) 5.0.0 con Spring Cloud 2026.0.0). Se activa con `@EnableReactiveFeignClients` y devuelve `Mono`/`Flux`.
 
-The demo runs once at start-up, so **both academy services must be running first**.
+El demo se ejecuta una sola vez al arrancar, así que **los dos servicios academy deben estar en ejecución antes**.
 
 ## Health check
 
-Spring Boot Actuator exposes `health` and `info` (see `management.*` in `application.properties`):
+Spring Boot Actuator expone `health` e `info` (véase `management.*` en `application.properties`):
 
 * <http://localhost:8083/actuator/health>
-* Probes: `/actuator/health/liveness` and `/actuator/health/readiness`
+* Probes: `/actuator/health/liveness` y `/actuator/health/readiness`
 
-The `docker-compose.yml` healthcheck of this service calls `/actuator/health` with `curl` (installed in the image).
+El healthcheck de este servicio en el `docker-compose.yml` llama a `/actuator/health` con `curl` (instalado en la imagen).
 
-## Environment variables
+## Variables de entorno
 
-All the variables this service reads are listed in [`.env.sample`](.env.sample). Copy it to `.env` and adjust the values:
+Todas las variables que lee este servicio están en [`.env.sample`](.env.sample). Cópialo a `.env` y ajusta los valores:
 
 ```shell
 cp .env.sample .env
 ```
 
-`.env` is read by Spring Boot when the service starts from this folder, and can be passed to Docker with `--env-file .env`. It is ignored by git and by the Docker build context.
+Spring Boot lee el `.env` cuando el servicio se inicia desde esta carpeta, y también se puede pasar a Docker con `--env-file .env`. Git lo ignora, igual que el contexto de construcción de Docker.
 
-## Build and run
+## Compilar y ejecutar
 
 ```shell
 cd spring-webflux-client-academy
@@ -52,9 +52,9 @@ mvn clean package
 java -jar target/spring-webflux-client-academy-*.jar
 ```
 
-Or during development: `mvn spring-boot:run`. The service listens on <http://localhost:8083>.
+O durante el desarrollo: `mvn spring-boot:run`. El servicio escucha en <http://localhost:8083>.
 
-## Run with Docker
+## Ejecutar con Docker
 
 ```shell
 docker build -t spring-webflux-client-academy .
@@ -64,16 +64,16 @@ docker run --rm -p 8083:8083 \
   spring-webflux-client-academy
 ```
 
-`host.docker.internal` lets the container reach the MySQL running on the host (Docker Desktop). If MySQL runs in another container, put both on the same Docker network and use its container name instead.
+`host.docker.internal` permite que el contenedor llegue a los servicios academy que corren en el equipo anfitrión (Docker Desktop). Si corren en otros contenedores, pon todos en la misma red de Docker y usa el nombre de cada contenedor.
 
-## Tests
+## Pruebas
 
 ```shell
 mvn test
 ```
 
-Unit tests need no database or running service: they use Mockito, `StepVerifier` and `WebTestClient`.
+Las pruebas unitarias no necesitan base de datos ni ningún servicio en ejecución: usan Mockito, `StepVerifier` y `WebTestClient`.
 
-## Package layout (`com.juniverse`)
+## Estructura de paquetes (`com.juniverse`)
 
-client/api (the `WebClientCourseClient` and `FeignStudentClient` HTTP clients), client/config (`WebClientConfig`), client/demo (demo flows), client/dto.
+client/api (los clientes HTTP `WebClientCourseClient` y `FeignStudentClient`), client/config (`WebClientConfig`), client/demo (flujos del demo), client/dto.
