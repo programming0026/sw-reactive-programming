@@ -10,8 +10,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import org.springframework.web.reactive.config.EnableWebFlux;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -21,9 +24,11 @@ import reactor.core.publisher.Mono;
 @ExtendWith(MockitoExtension.class)
 class StudentControllerTest {
 
+    /** Mocked students service used by the controller. */
     @Mock
     private StudentServices service;
 
+    /** Test client bound to the controller. */
     private WebTestClient client;
 
     /**
@@ -31,7 +36,7 @@ class StudentControllerTest {
      */
     @BeforeEach
     void setUp() {
-        var ctx = new org.springframework.context.annotation.AnnotationConfigApplicationContext();
+        var ctx = new AnnotationConfigApplicationContext();
         ctx.register(WebConfig.class);
         ctx.registerBean(StudentServices.class, () -> service);
         ctx.registerBean(StudentController.class);
@@ -134,8 +139,8 @@ class StudentControllerTest {
         client.get().uri("/api/students/0").exchange().expectStatus().isBadRequest();
     }
 
-    @org.springframework.context.annotation.Configuration
-    @org.springframework.web.reactive.config.EnableWebFlux
-    static class WebConfig {
+    @Configuration
+    @EnableWebFlux
+    private static class WebConfig {
     }
 }

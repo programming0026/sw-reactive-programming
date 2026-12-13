@@ -21,9 +21,11 @@ import reactor.test.StepVerifier;
 @ExtendWith(MockitoExtension.class)
 class StudentServicesImplTest {
 
+    /** Mocked repository that replaces the database. */
     @Mock
     private StudentRepository repository;
 
+    /** Service under test, with the repository mock injected. */
     @InjectMocks
     private StudentServicesImpl service;
 

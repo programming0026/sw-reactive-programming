@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
  */
 class ModelValidationTest {
 
+    /** Bean validator that checks the constraint annotations of the models. */
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
     /**

@@ -15,6 +15,8 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.adapter.WebHttpHandlerBuilder;
 import reactor.core.publisher.Mono;
 
+import java.io.Serial;
+
 /** Verifies how every kind of failure is rendered by the global error handler.
  * @author ajuarez
  * */
@@ -22,11 +24,14 @@ class GlobalErrorWebExceptionHandlerTest {
 
     /** Failure that maps to 400 without being a {@link ResponseStatusException}. */
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    static class CustomBadRequest extends RuntimeException {
+    private static class CustomBadRequest extends RuntimeException {
+        @Serial
         private static final long serialVersionUID = 1L;
     }
 
+    /** Exception that the test route throws to exercise the error handler. */
     private Throwable failure;
+    /** Test client bound to the controller that uses the error handler. */
     private WebTestClient client;
 
     /**

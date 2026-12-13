@@ -18,8 +18,10 @@ import reactor.test.StepVerifier;
 @SpringBootTest(properties = "spring.main.web-application-type=reactive")
 class FeignStudentClientTest {
 
+    /** Shared stub server that plays the remote students API. */
     private static final StubServer SERVER = new StubServer();
 
+    /** Feign client under test, pointed at the stub server. */
     @Autowired
     private FeignStudentClient client;
 

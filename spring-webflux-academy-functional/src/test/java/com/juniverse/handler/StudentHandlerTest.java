@@ -27,15 +27,19 @@ import reactor.core.publisher.Mono;
 @ExtendWith(MockitoExtension.class)
 class StudentHandlerTest {
 
+    /** Mocked students service used by the handler. */
     @Mock
     private StudentServices service;
 
+    /** Mocked validator for incoming request bodies. */
     @Mock
     private RequestValidator validator;
 
+    /** Handler under test, with the mocks injected. */
     @InjectMocks
     private StudentHandler handler;
 
+    /** Test client bound to the handler routes. */
     private WebTestClient client;
 
     /**

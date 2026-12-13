@@ -13,7 +13,9 @@ import reactor.core.publisher.Mono;
  * */
 public final class StubWebClient {
 
+    /** Last request sent through the client. */
     public final AtomicReference<ClientRequest> lastRequest = new AtomicReference<>();
+    /** WebClient whose exchange function returns the canned response. */
     public final WebClient client;
 
     public StubWebClient(int status, String json) {

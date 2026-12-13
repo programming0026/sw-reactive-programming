@@ -17,9 +17,13 @@ import org.slf4j.LoggerFactory;
  * */
 class ReactorOperatorsTest {
 
+    /** Demo application whose reactive operators are under test. */
     private final SpringReactorDemoApplication demo = new SpringReactorDemoApplication();
+    /** Sample language names used as the source data of the streams. */
     private final List<String> langs = List.of("Java", "Java Script", "Java-React", "Python");
+    /** In-memory log appender that captures the events emitted by the demo. */
     private ListAppender<ILoggingEvent> appender;
+    /** Logger of the demo class to which the appender is attached. */
     private Logger logger;
 
     /**

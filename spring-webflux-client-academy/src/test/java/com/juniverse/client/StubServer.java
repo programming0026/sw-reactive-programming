@@ -6,8 +6,12 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
+import org.awaitility.Awaitility;
+import org.awaitility.core.ConditionTimeoutException;
 
 /** Minimal HTTP server that answers a canned JSON body and records every request it receives.
+ *
  * @author ajuarez
  * */
 public final class StubServer implements AutoCloseable {
@@ -15,9 +19,13 @@ public final class StubServer implements AutoCloseable {
     /** A recorded request: method, path and body. */
     public record Call(String method, String path, String body) { }
 
+    /** Underlying JDK HTTP server. */
     private final HttpServer server;
+    /** Every request received, in arrival order. */
     public final List<Call> calls = new CopyOnWriteArrayList<>();
+    /** HTTP status code returned to every request. */
     private volatile int status = 200;
+    /** Canned JSON body returned to every request. */
     private volatile String response = "";
 
     public StubServer() {
@@ -61,20 +69,25 @@ public final class StubServer implements AutoCloseable {
 
     /** Same as {@link #await(String, String)} but the body must also contain the given text. */
     public Call await(String method, String path, String bodyPart) {
-        long end = System.currentTimeMillis() + 3000;
-        do {
-            for (Call c : calls) {
-                if (c.method().equals(method) && c.path().equals(path) && c.body().contains(bodyPart)) {
-                    return c;
-                }
+        try {
+            Awaitility.await()
+                    .atMost(3, TimeUnit.SECONDS)
+                    .pollInterval(25, TimeUnit.MILLISECONDS)
+                    .until(() -> find(method, path, bodyPart) != null);
+        } catch (ConditionTimeoutException e) {
+            throw new AssertionError("No " + method + " " + path + " call. Received: " + calls, e);
+        }
+        return find(method, path, bodyPart);
+    }
+
+    /** Returns the first recorded call that matches, or {@code null} when there is none yet. */
+    private Call find(String method, String path, String bodyPart) {
+        for (Call c : calls) {
+            if (c.method().equals(method) && c.path().equals(path) && c.body().contains(bodyPart)) {
+                return c;
             }
-            try {
-                Thread.sleep(25);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        } while (System.currentTimeMillis() < end);
-        throw new AssertionError("No " + method + " " + path + " call. Received: " + calls);
+        }
+        return null;
     }
 
     @Override

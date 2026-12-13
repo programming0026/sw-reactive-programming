@@ -14,6 +14,7 @@ import reactor.test.StepVerifier;
  */
 class RequestValidatorTest {
 
+    /** Validator under test, built with a real bean validator. */
     private final RequestValidator validator = new RequestValidator(
             Validation.buildDefaultValidatorFactory().getValidator());
 

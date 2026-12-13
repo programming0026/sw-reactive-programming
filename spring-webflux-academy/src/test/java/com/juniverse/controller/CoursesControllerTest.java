@@ -21,9 +21,11 @@ import reactor.core.publisher.Mono;
 @ExtendWith(MockitoExtension.class)
 class CoursesControllerTest {
 
+    /** Mocked courses service used by the controller. */
     @Mock
     private CoursesServices service;
 
+    /** Test client bound to the controller. */
     private WebTestClient client;
 
     /**
